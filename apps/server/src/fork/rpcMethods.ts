@@ -5,6 +5,8 @@ import {
   BOARD_WS_METHODS,
   AuthDiagnosticsReadScope,
   CACHE_GUARD_WS_METHODS,
+  CORTEX_RPC_REQUIRED_SCOPES,
+  CORTEX_WS_METHODS,
   LOADOUT_FORENSICS_WS_METHODS,
   LOCAL_DOMAINS_WS_METHODS,
   WIP_SYNC_WS_METHODS,
@@ -40,6 +42,7 @@ export const FORK_RPC_REQUIRED_SCOPES = {
   // Same scope as usage summaries: these expose spend and local Claude config.
   [LOADOUT_FORENSICS_WS_METHODS.loadoutCheck]: AuthDiagnosticsReadScope,
   [LOADOUT_FORENSICS_WS_METHODS.costForensics]: AuthDiagnosticsReadScope,
+  ...CORTEX_RPC_REQUIRED_SCOPES,
 } as const;
 
 export const FORK_RPC_AGGREGATES = {
@@ -68,4 +71,8 @@ export const FORK_RPC_AGGREGATES = {
   [PEER_HEALTH_WS_METHODS.get]: "peerHealth",
   [LOADOUT_FORENSICS_WS_METHODS.loadoutCheck]: "loadoutForensics",
   [LOADOUT_FORENSICS_WS_METHODS.costForensics]: "loadoutForensics",
+  [CORTEX_WS_METHODS.status]: "cortex",
+  [CORTEX_WS_METHODS.configure]: "cortex",
+  [CORTEX_WS_METHODS.disconnect]: "cortex",
+  [CORTEX_WS_METHODS.search]: "cortex",
 } as const;

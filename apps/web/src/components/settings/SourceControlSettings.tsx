@@ -55,6 +55,7 @@ import { isSourceControlProviderOffered } from "@t3tools/client-runtime/operatio
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { sourceControlIcon } from "~/sourceControlPresentation";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { TandemCortexSettings } from "~/tandem/TandemCortexSettings";
 
 const EMPTY_DISCOVERY_RESULT: SourceControlDiscoveryResult = {
   versionControlSystems: [],
@@ -657,6 +658,9 @@ export function SourceControlSettingsPanel() {
       )}
       {environmentId === null ? null : (
         <IssueTrackerSettings key={environmentId} environmentId={environmentId} />
+      )}
+      {environmentId === null ? null : (
+        <TandemCortexSettings key={environmentId} environmentId={environmentId} />
       )}
 
       <SourceControlWritingSettingsSection />

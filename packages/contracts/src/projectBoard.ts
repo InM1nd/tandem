@@ -102,6 +102,19 @@ export const ProjectBoardExecution = Schema.Struct({
 });
 export type ProjectBoardExecution = typeof ProjectBoardExecution.Type;
 
+/** Most Cortex notes one card carries into its turn. */
+export const PROJECT_BOARD_BRAIN_REF_LIMIT = 20;
+
+/** A Cortex note attached to a card; its body is fetched when the card starts. */
+export const ProjectBoardBrainRef = Schema.Struct({
+  id: TrimmedNonEmptyString,
+  title: Schema.String,
+  type: Schema.String,
+  projectKey: Schema.NullOr(Schema.String),
+  tokenEstimate: Schema.Number,
+});
+export type ProjectBoardBrainRef = typeof ProjectBoardBrainRef.Type;
+
 export const ProjectBoardItem = Schema.Struct({
   id: ProjectBoardItemId,
   title: TrimmedNonEmptyString,
@@ -117,6 +130,10 @@ export const ProjectBoardItem = Schema.Struct({
   area: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
   externalRefs: Schema.optional(Schema.Array(TrimmedNonEmptyString)),
   relatedItemIds: Schema.optional(Schema.Array(ProjectBoardItemId)),
+  /** Rows written before Cortex decode to `[]`. */
+  brainRefs: Schema.optional(Schema.Array(ProjectBoardBrainRef)).pipe(
+    Schema.withDecodingDefault(Effect.succeed([])),
+  ),
   archivedAt: Schema.optional(Schema.NullOr(IsoDateTime)),
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,

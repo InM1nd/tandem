@@ -210,6 +210,8 @@ export function ProjectBoardPanel(props: {
         {selected ? (
           <BoardCardEditor
             key={selected.id}
+            environmentId={props.environmentId}
+            projectId={props.projectId}
             item={selected}
             items={items}
             areas={areas}

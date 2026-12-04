@@ -6,6 +6,7 @@
  */
 import {
   BoardServiceError,
+  PROJECT_BOARD_BRAIN_REF_LIMIT,
   PROJECT_BOARD_ITEM_LIMIT,
   ProjectBoardHandoffId,
   ProjectBoardItem,
@@ -57,6 +58,8 @@ export class BoardService extends Context.Service<
     readonly subscribe: (
       projectId: ProjectId,
     ) => Stream.Stream<ProjectBoardSnapshot, BoardServiceError>;
+    /** Every project whose cards changed, as they change. */
+    readonly changes: Stream.Stream<ProjectId>;
     readonly upsert: (
       input: ProjectBoardUpsertInput,
     ) => Effect.Effect<ProjectBoardItemShape, BoardServiceError>;
@@ -240,6 +243,10 @@ const make = Effect.gen(function* () {
             ...(input.relatedItemIds !== undefined ? { relatedItemIds: input.relatedItemIds } : {}),
             selfId: input.itemId,
           }),
+          brainRefs:
+            input.brainRefs === undefined
+              ? (existing?.brainRefs ?? [])
+              : input.brainRefs.slice(0, PROJECT_BOARD_BRAIN_REF_LIMIT),
           archivedAt: existing?.archivedAt ?? null,
           createdAt: existing?.createdAt ?? occurredAt,
           updatedAt: occurredAt,
@@ -379,6 +386,9 @@ const make = Effect.gen(function* () {
   return {
     list,
     subscribe,
+    changes: Stream.unwrap(
+      PubSub.subscribe(changes).pipe(Effect.map((sub) => Stream.fromSubscription(sub))),
+    ),
     upsert,
     appendHandoff,
     archive: (projectId, itemId) => setArchived(projectId, itemId, true),

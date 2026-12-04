@@ -2,6 +2,7 @@
 import * as RpcGroup from "effect/rpc/RpcGroup";
 
 import { CacheGuardRpcGroup } from "./cacheGuard.ts";
+import { CortexRpcGroup } from "./cortexRpc.ts";
 import { PeerHealthRpcGroup } from "./forkPeerHealth.ts";
 import { LoadoutForensicsRpcGroup } from "./forkLoadoutForensics.ts";
 import { LocalDomainsRpcGroup } from "./localDomainsRpc.ts";
@@ -35,4 +36,5 @@ export const ForkRpcGroup = RpcGroup.make(
   .merge(CacheGuardRpcGroup)
   .merge(WipSyncRpcGroup)
   .merge(PeerHealthRpcGroup)
-  .merge(LoadoutForensicsRpcGroup);
+  .merge(LoadoutForensicsRpcGroup)
+  .merge(CortexRpcGroup);

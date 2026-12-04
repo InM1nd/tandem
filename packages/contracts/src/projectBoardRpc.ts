@@ -14,7 +14,9 @@ import {
 } from "./baseSchemas.ts";
 import { ProjectActivitySnapshot } from "./projectActivity.ts";
 import {
+  PROJECT_BOARD_BRAIN_REF_LIMIT,
   PROJECT_BOARD_HANDOFF_FILE_REF_LIMIT,
+  ProjectBoardBrainRef,
   ProjectBoardBrief,
   ProjectBoardExecution,
   ProjectBoardItem,
@@ -82,6 +84,9 @@ export const ProjectBoardUpsertInput = Schema.Struct({
   area: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
   externalRefs: Schema.optional(Schema.Array(TrimmedNonEmptyString)),
   relatedItemIds: Schema.optional(Schema.Array(ProjectBoardItemId)),
+  brainRefs: Schema.optional(
+    Schema.Array(ProjectBoardBrainRef).check(Schema.isMaxLength(PROJECT_BOARD_BRAIN_REF_LIMIT)),
+  ),
 });
 export type ProjectBoardUpsertInput = typeof ProjectBoardUpsertInput.Type;
 

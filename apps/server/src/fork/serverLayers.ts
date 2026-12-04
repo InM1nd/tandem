@@ -10,6 +10,7 @@ import * as PortScanner from "../preview/PortScanner.ts";
 import * as BoardService from "../projectBoard/BoardService.ts";
 import * as WorkModeService from "../workMode/WorkModeService.ts";
 import * as CacheGuardService from "./CacheGuardService.ts";
+import * as CortexConnector from "./cortex/CortexConnector.ts";
 import * as LoadoutForensics from "./loadoutForensics.ts";
 import * as WipSync from "./wipSync.ts";
 
@@ -29,10 +30,11 @@ export const layerRuntimeCore = Layer.mergeAll(
   LocalDomains.layer,
 );
 
+// CortexConnector watches the same BoardService instance the routes write through.
 export const layerRouteServices = Layer.mergeAll(
-  BoardService.layer,
+  CortexConnector.layer,
   WorkModeService.layer,
   CacheGuardService.layer.pipe(Layer.provide(ProjectionStoreV2.layer)),
   WipSync.layer,
   LoadoutForensics.layer,
-);
+).pipe(Layer.provideMerge(BoardService.layer));

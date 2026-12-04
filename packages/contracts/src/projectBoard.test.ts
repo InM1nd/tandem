@@ -32,6 +32,7 @@ describe("ProjectBoardHandoff", () => {
     expect(item.latestHandoff?.summary).toBe("Did it.");
     expect(item.latestHandoff?.fileRefs).toBeUndefined();
     expect(item.latestHandoff?.baseCommit).toBeUndefined();
+    expect(item.brainRefs).toEqual([]);
   });
 
   it("round-trips file refs and the base commit", () => {

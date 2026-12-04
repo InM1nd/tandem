@@ -200,6 +200,7 @@ import * as WorkModeService from "./workMode/WorkModeService.ts";
 import * as CacheGuardService from "./fork/CacheGuardService.ts";
 import * as WipSync from "./fork/wipSync.ts";
 import * as LoadoutForensics from "./fork/loadoutForensics.ts";
+import * as CortexConnector from "./fork/cortex/CortexConnector.ts";
 import {
   layerWsRpc,
   resolveOpenDiscoveryForConfig,
@@ -860,6 +861,7 @@ const layerUnusedConfigRpcServices = Layer.mergeAll(
   Layer.mock(CacheGuardService.CacheGuardService)({}),
   Layer.mock(WipSync.WipSync)({}),
   Layer.mock(LoadoutForensics.LoadoutForensics)({}),
+  Layer.mock(CortexConnector.CortexConnector)({}),
   Layer.mock(CheckpointDiffQuery.CheckpointDiffQuery)({}),
   Layer.mock(NativeChildWorkQuery.NativeChildWorkQuery)({}),
   Layer.mock(CommandOutputHub.CommandOutputHub)({}),

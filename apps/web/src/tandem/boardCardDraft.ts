@@ -1,5 +1,6 @@
 import {
   ProjectBoardItemId,
+  type ProjectBoardBrainRef,
   type ProjectBoardItem,
   type ProjectBoardItemStatus,
   type ProjectBoardUpsertInput,
@@ -16,6 +17,7 @@ export interface BoardCardDraft {
   readonly briefNotes: string;
   readonly externalRefs: string;
   readonly relatedItemIds: ReadonlyArray<ProjectBoardItemId>;
+  readonly brainRefs: ReadonlyArray<ProjectBoardBrainRef>;
 }
 
 type BoardCardSource = Pick<
@@ -28,6 +30,7 @@ type BoardCardSource = Pick<
   | "brief"
   | "externalRefs"
   | "relatedItemIds"
+  | "brainRefs"
   | "source"
   | "sourceThreadId"
 >;
@@ -44,6 +47,7 @@ export function boardCardDraftFromItem(item: BoardCardSource): BoardCardDraft {
     briefNotes: item.brief?.notes ?? "",
     externalRefs: item.externalRefs?.join("\n") ?? "",
     relatedItemIds: item.relatedItemIds ? [...item.relatedItemIds] : [],
+    brainRefs: item.brainRefs ?? [],
   };
 }
 
@@ -64,6 +68,7 @@ export function boardCardUpsertFields(
     relatedItemIds: draft.relatedItemIds
       .filter((id) => id !== item.id)
       .map((id) => ProjectBoardItemId.make(id)),
+    brainRefs: [...draft.brainRefs],
     source: item.source,
     sourceThreadId: item.sourceThreadId ?? null,
     brief: goal

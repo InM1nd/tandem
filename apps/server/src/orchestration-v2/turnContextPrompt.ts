@@ -17,6 +17,7 @@ import * as Effect from "effect/Effect";
 import type * as PortScanner from "../preview/PortScanner.ts";
 import { detectHandoffDrift, formatStaleHandoffWarning } from "../projectBoard/handoffFileRefs.ts";
 import { loadTabulaContext, type TabulaRunner } from "../projectBoard/tabulaContext.ts";
+import { loadCortexContext, type CortexNoteFetcher } from "../projectBoard/cortexContext.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import { turnWorkMode } from "../workMode/WorkModeService.ts";
 
@@ -141,6 +142,17 @@ const tabulaGuideBlock = (
     Effect.catchCause(() => Effect.succeed(null)),
   );
 };
+
+let registeredCortexNotes: CortexNoteFetcher | null = null;
+
+/** The Cortex connector registers this while connected and clears it on disconnect. */
+export function registerTurnCortexNotes(fetchNotes: CortexNoteFetcher | null): void {
+  registeredCortexNotes = fetchNotes;
+}
+
+/** The card's Cortex notes, when it has some and Cortex answers in time. */
+const cortexNotesBlock = (card: ProjectBoardItem): Effect.Effect<string | null> =>
+  loadCortexContext({ refs: card.brainRefs ?? [], fetchNotes: registeredCortexNotes });
 
 /**
  * A delegated child works on the one task its prompt carries, so it gets no
@@ -297,10 +309,11 @@ export const applyTurnContext = Effect.fn("orchestrationV2.applyTurnContext")(
       // A card thread needs its card, not the whole board.
       if (shouldInjectBoardCard(input.threadId, card.id)) {
         const workspace = { card, worktreePath: input.worktreePath, projectId: input.projectId };
-        const [warning, guide] = yield* Effect.all(
-          [staleHandoffWarning(workspace), tabulaGuideBlock(workspace)],
+        const [warning, guide, cortexNotes] = yield* Effect.all(
+          [staleHandoffWarning(workspace), tabulaGuideBlock(workspace), cortexNotesBlock(card)],
           { concurrency: "unbounded" },
         );
+        text = prependBlock(text, cortexNotes);
         text = prependBlock(text, guide);
         text = prependBlock(text, formatProjectBoardCardPrompt(card, warning));
         const start = registeredBoardCardStart;

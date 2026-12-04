@@ -1,4 +1,9 @@
-import { ProjectBoardItemId, type ProjectBoardItem } from "@t3tools/contracts";
+import {
+  ProjectBoardItemId,
+  type EnvironmentId,
+  type ProjectBoardItem,
+  type ProjectId,
+} from "@t3tools/contracts";
 import { useState } from "react";
 
 import {
@@ -7,8 +12,11 @@ import {
   projectBoardStatusLabel,
 } from "../components/ProjectBoardPanel.logic";
 import { boardCardDraftFromItem, type BoardCardDraft } from "./boardCardDraft";
+import { TandemCortexContextBuilder } from "./TandemCortexContextBuilder";
 
 export function BoardCardEditor(props: {
+  readonly environmentId: EnvironmentId;
+  readonly projectId: ProjectId;
   readonly item: ProjectBoardItem;
   readonly items: ReadonlyArray<ProjectBoardItem>;
   readonly areas: ReadonlyArray<string>;
@@ -134,6 +142,12 @@ export function BoardCardEditor(props: {
             </option>
           ))}
       </select>
+      <TandemCortexContextBuilder
+        environmentId={props.environmentId}
+        projectId={props.projectId}
+        refs={draft.brainRefs}
+        onChange={(brainRefs) => patch({ brainRefs })}
+      />
       <div className="flex gap-2">
         <button type="submit" className="text-xs" disabled={draft.title.trim().length === 0}>
           Save
